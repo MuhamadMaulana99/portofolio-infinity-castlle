@@ -146,11 +146,6 @@
     box-shadow: -12px 0 32px rgba(0, 0, 0, 0.42);
   }
 
-  .castle-fade {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
-  }
-
   .glass-chip {
     background-color: rgba(11, 8, 14, 0.76);
     border: 1px solid rgba(217, 155, 82, 0.22);
@@ -565,6 +560,68 @@
   }
 }
 
+/* Gagak Infinity Castle — siluet SVG scroll-driven */
+.crow-layer {
+  contain: layout style;
+}
+
+.crow-svg {
+  pointer-events: none;
+}
+
+.crow-far-blur {
+  filter: blur(1.25px);
+}
+
+.crow-wing {
+  transform-box: fill-box;
+  animation-duration: var(--crow-flap-duration, 620ms);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.crow-wing--upper {
+  animation-name: crow-flap-upper;
+  transform-origin: 100% 100%;
+}
+
+.crow-wing--lower {
+  animation-name: crow-flap-lower;
+  transform-origin: 100% 0%;
+}
+
+.crow-layer.is-active .crow-wing {
+  animation-play-state: running;
+}
+
+@keyframes crow-flap-upper {
+  0%,
+  100% {
+    transform: rotate(15deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes crow-flap-lower {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@media (max-width: 767px) {
+  .crow-far-blur {
+    filter: blur(0.9px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -609,5 +666,16 @@
 
   .eq-bar:nth-child(4) {
     transform: scaleY(0.95);
+  }
+
+  /*
+   * Reduced motion: gagak tetap diam secara default.
+   * Jika pengguna menyalakan animasi latar secara eksplisit (tombol "Aktifkan animasi latar"),
+   * kepakan sayap boleh berjalan kembali.
+   */
+  .crow-layer.is-active .crow-wing {
+    animation-duration: var(--crow-flap-duration, 620ms) !important;
+    animation-iteration-count: infinite !important;
+    animation-play-state: running !important;
   }
 }

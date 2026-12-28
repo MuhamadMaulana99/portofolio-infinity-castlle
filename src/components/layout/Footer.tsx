@@ -82,7 +82,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-amber-warm/10 pt-6 text-xs text-cream/50 sm:flex-row sm:items-center sm:justify-between lg:pr-[21.5rem]">
+        <div className="mt-10 flex flex-col gap-4 border-t border-amber-warm/10 pt-6 text-xs text-cream/50 sm:flex-row sm:items-center sm:justify-between lg:pr-[21.5rem] lg:pl-36">
           <p>
             © {CURRENT_YEAR} {profile.name}. Dibuat dengan React, Tailwind CSS &amp; Framer Motion.
           </p>

@@ -1,37 +1,66 @@
-import noiseUrl from '../../assets/noise.svg'
+import { useReducedMotion } from 'framer-motion'
+import { Pause, Play } from 'lucide-react'
+import { useState } from 'react'
+import { InfinityCastleBg } from '../background/InfinityCastleBg'
+
+type MotionPreference = 'auto' | 'on' | 'off'
+
+const MOTION_KEY = 'mm-bg-motion'
+
+function readMotionPreference(): MotionPreference {
+  try {
+    const stored = window.localStorage.getItem(MOTION_KEY)
+    if (stored === 'on' || stored === 'off') return stored
+  } catch {
+    // localStorage can be unavailable in private mode.
+  }
+  return 'auto'
+}
 
 /**
- * Latar global: kedalaman ruang gelap, kisi shoji tipis, glow lentera,
- * dan grain halus. Fixed + pointer-events-none supaya tidak mengganggu scroll.
+ * Mengatur preferensi animasi latar:
+ * - auto: ikut prefers-reduced-motion
+ * - on/off: pilihan eksplisit pengguna (tersimpan di localStorage)
+ * Tombol kecil di kiri bawah untuk menjeda / menyalakan animasi latar.
  */
 export function Background() {
+  const reduceMotion = useReducedMotion()
+  const [preference, setPreference] = useState<MotionPreference>(readMotionPreference)
+
+  const animate = preference === 'on' || (preference === 'auto' && !reduceMotion)
+  const toggleLabel = animate ? 'Jeda animasi latar' : 'Aktifkan animasi latar'
+
+  const toggleMotion = () => {
+    const next: MotionPreference = animate ? 'off' : 'on'
+    setPreference(next)
+    try {
+      window.localStorage.setItem(MOTION_KEY, next)
+    } catch {
+      // Abaikan jika penyimpanan tidak tersedia.
+    }
+  }
+
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-void"
-    >
-      <div className="absolute inset-0 bg-gradient-to-b from-[#09070d] via-[#0d0911] to-[#161018]" />
+    <>
+      <InfinityCastleBg active={animate} />
 
-      {/* Glow lentera utama */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_50%_at_82%_-6%,rgba(235,164,78,0.18),transparent_62%),radial-gradient(ellipse_52%_42%_at_4%_36%,rgba(166,61,64,0.12),transparent_64%),radial-gradient(ellipse_85%_45%_at_50%_112%,rgba(217,155,82,0.16),transparent_68%)]" />
-
-      {/* Kisi shoji yang memudar ke tepi */}
-      <div className="shoji-grid absolute inset-0 opacity-55 [mask-image:radial-gradient(ellipse_at_center,black_28%,transparent_92%)]" />
-
-      {/* Garis vertikal tiang kayu di tepi konten */}
-      <div className="absolute inset-y-0 left-[max(1.5rem,calc(50%-41rem))] hidden w-px bg-gradient-to-b from-transparent via-amber-warm/15 to-transparent xl:block" />
-      <div className="absolute inset-y-0 right-[max(1.5rem,calc(50%-41rem))] hidden w-px bg-gradient-to-b from-transparent via-amber-warm/15 to-transparent xl:block" />
-
-      {/* Cahaya atas & bawah */}
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#060409]/80 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#08060b]/85 to-transparent" />
-
-      {/* Grain halus */}
-      <div
-        className="absolute inset-0 opacity-[0.05] mix-blend-soft-light"
-        style={{ backgroundImage: `url(${noiseUrl})`, backgroundSize: '240px 240px' }}
-      />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(5,3,8,0.55)_100%)]" />
-    </div>
+      <button
+        type="button"
+        onClick={toggleMotion}
+        aria-pressed={animate}
+        aria-label={toggleLabel}
+        title={toggleLabel}
+        className="fixed bottom-4 left-4 z-50 inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-amber-warm/25 bg-[#0e0a12]/86 text-cream/70 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-[border-color,color,background-color] duration-300 hover:border-amber-glow/45 hover:text-amber-glow sm:bottom-6 sm:left-6 sm:w-auto sm:px-4"
+      >
+        {animate ? (
+          <Pause size={14} aria-hidden="true" />
+        ) : (
+          <Play size={14} aria-hidden="true" />
+        )}
+        <span className="hidden text-[11px] font-semibold tracking-[0.14em] uppercase sm:inline">
+          Latar {animate ? 'aktif' : 'diam'}
+        </span>
+      </button>
+    </>
   )
 }
